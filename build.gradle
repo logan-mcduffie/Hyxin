@@ -32,10 +32,13 @@ repositories {
 }
 
 // Adds the Hytale server as a build dependency, allowing you to reference and
-// compile against their code. This requires you to have Hytale installed using
-// the official launcher for now.
+// compile against their code. This requires you to have Hytale installed.
+// Set hytale_server_jar in gradle.properties to override the default location.
 dependencies {
-    implementation(files("$userHome/AppData/Roaming/Hytale/install/release/package/game/latest/Server/HytaleServer.jar"))
+    def hytaleJar = project.hasProperty('hytale_server_jar')
+        ? project.property('hytale_server_jar')
+        : "$userHome/AppData/Roaming/Hytale/install/release/package/game/latest/Server/HytaleServer.jar"
+    implementation(files(hytaleJar))
     shade "org.ow2.asm:asm:${project.asm_version}"
     shade "org.ow2.asm:asm-analysis:${project.asm_version}"
     shade "org.ow2.asm:asm-commons:${project.asm_version}"

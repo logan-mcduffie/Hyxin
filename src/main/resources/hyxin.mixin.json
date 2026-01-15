@@ -4,5 +4,8 @@
   "package": "com.build_9.hyxin.impl.mixins",
   "mixins": [
     "ExampleMixin"
-  ]
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

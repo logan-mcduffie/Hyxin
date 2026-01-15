@@ -155,6 +155,13 @@ public class LaunchEnvironment {
                 return new ClassReader(stream);
             }
         }
+        // Debug: Log when class can't be found
+        if (name.contains("Accessor") || name.contains("Mixin") || name.contains("hyxin")) {
+            Constants.log("[LaunchEnvironment] FAILED to find class: " + name);
+            Constants.log("  - runtimeLoader: " + (runtimeLoader != null ? runtimeLoader.getResource(fileName) : "null"));
+            Constants.log("  - earlyPluginLoader: " + (earlyPluginLoader != null ? earlyPluginLoader.getResource(fileName) : "null"));
+            Constants.log("  - systemLoader: " + (systemLoader != null ? systemLoader.getResource(fileName) : "null"));
+        }
         throw new ClassNotFoundException("Could not find class '" + fileName + "'.");
     }
 }

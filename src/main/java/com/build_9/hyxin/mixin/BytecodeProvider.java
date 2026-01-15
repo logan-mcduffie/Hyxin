@@ -21,10 +21,37 @@ public class BytecodeProvider implements IClassBytecodeProvider {
 
     @Override
     public ClassNode getClassNode(String name, boolean runTransformers, int readerFlags) throws ClassNotFoundException, IOException {
-        // TODO Consider how to handle runTransformers
-        final ClassReader reader = LaunchEnvironment.get().getClassReader(name);
-        final ClassNode node = new ClassNode();
-        reader.accept(node, readerFlags);
-        return node;
+        // First check if this is a synthetic class
+        byte[] syntheticBytes = SyntheticClassRegistry.get().getSyntheticClassBytes(name);
+        if (syntheticBytes != null) {
+            final ClassReader reader = new ClassReader(syntheticBytes);
+            final ClassNode node = new ClassNode();
+            reader.accept(node, readerFlags);
+            return node;
+        }
+
+        // Otherwise, load from the class loaders
+        try {
+            final ClassReader reader = LaunchEnvironment.get().getClassReader(name);
+            final ClassNode node = new ClassNode();
+            reader.accept(node, readerFlags);
+            return node;
+        } catch (ClassNotFoundException e) {
+            // Try to generate the class if it's a mixin-generated synthetic
+            if (MixinService.transformer != null) {
+                byte[] generatedBytes = MixinService.transformer.generateClass(
+                        org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment(),
+                        name
+                );
+                if (generatedBytes != null) {
+                    SyntheticClassRegistry.get().registerSyntheticClass(name, generatedBytes);
+                    final ClassReader reader = new ClassReader(generatedBytes);
+                    final ClassNode node = new ClassNode();
+                    reader.accept(node, readerFlags);
+                    return node;
+                }
+            }
+            throw e;
+        }
     }
 }

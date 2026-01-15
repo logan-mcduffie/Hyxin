@@ -17,7 +17,6 @@ import java.util.Map;
 public class HyxinTransformer implements ClassTransformer {
 
     public HyxinTransformer() {
-
         // Captures the system class loader, and the early plugin class loader.
         // TODO In dev the early plugin classloader is wrong.
         // This is caused by Hyxin being loaded by Gradle/Idea and not through
@@ -41,6 +40,9 @@ public class HyxinTransformer implements ClassTransformer {
         // TODO Normal plugins can not have Mixins yet, because of classloader issues. Waiting on input from Hytale team.
 
         MixinBootstrap.init();
+
+        // Load Hyxin's built-in mixin config
+        Mixins.addConfiguration(Constants.BUILTIN_MIXIN_CONFIG);
 
         // Load Mixin configs from plugin manifests.
         for (Map.Entry<File, PluginManifest> entry : plugins.entries().entrySet()) {
